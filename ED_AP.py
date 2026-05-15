@@ -35,6 +35,12 @@ Author: sumzer0@yahoo.com
 class EDAP_Interrupt(Exception):
     pass
 
+
+def is_empty_image(img):
+    """Return True when a captured image is missing or empty."""
+    return img is None or getattr(img, "size", 0) == 0
+
+
 class EDAutopilot:
 
     def __init__(self, cb, doThread=True):
@@ -436,6 +442,10 @@ class EDAutopilot:
     def get_nav_offset(self, scr_reg):
 
         icompass_image, (minVal, maxVal, minLoc, maxLoc), match = scr_reg.match_template_in_region('compass', 'compass')
+        if is_empty_image(icompass_image):
+            logger.warning("get_nav_offset: empty compass capture; skipping this alignment tick.")
+            return None
+
         pt = maxLoc
 
         # get wid/hgt of templates  
@@ -447,6 +457,9 @@ class EDAutopilot:
         # cut out the compass from the region          
         pad = 5
         compass_image = icompass_image[abs(pt[1]-pad): pt[1]+c_hgt+pad, abs(pt[0]-pad): pt[0]+c_wid+pad].copy()
+        if is_empty_image(compass_image):
+            logger.warning("get_nav_offset: empty cropped compass image; skipping this alignment tick.")
+            return None
 
         # find the nav point within the compass box
         navpt_image, (n_minVal, n_maxVal, n_minLoc, n_maxLoc), match = scr_reg.match_template_in_image(compass_image, 'navpoint')
@@ -521,6 +534,9 @@ class EDAutopilot:
     def get_destination_offset(self, scr_reg):
         threshold = 0.54
         dst_image, (minVal, maxVal, minLoc, maxLoc), match = scr_reg.match_template_in_region('target', 'target')
+        if is_empty_image(dst_image):
+            logger.warning("get_destination_offset: empty target capture; skipping this alignment tick.")
+            return None
 
         pt = maxLoc
 
