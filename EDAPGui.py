@@ -184,8 +184,9 @@ class APGui():
         except FileNotFoundError:
             logger.warning(f"Ship Config File {self.ed_ap.config['ShipConfigFile']} not found")
 
-        # check for updates
-        self.check_updates()
+        # Update checks are intentionally manual. Startup should not run git fetch.
+        self.callback('log', 'Update checks are manual. Use Check for Updates to check the repository.')
+        # self.check_updates()
 
     # def cba(self):
     #    self.ed_ap.jn.ship_state()['interdicted'] = True
